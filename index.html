@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive analysis system using the Dilated One-to-Many U-Net architecture for medical image segmentation and damage percentage prediction.">
+    <title>Dilated One-to-Many U-Net: Damage Segmentation & Quantification</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Header & Navigation -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <span>MED-QUANT v1.2.0</span>
+            </div>
+            <div class="status-badge">
+                <div class="status-pulse"></div>
+                <span id="system-status">System Standby</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main>
+        <!-- Left Sidebar - Control Panel -->
+        <aside class="controls-sidebar">
+            <!-- Model Selection Card -->
+            <section class="card" aria-labelledby="model-config-title">
+                <h2 class="card-title" id="model-config-title">Model Configuration</h2>
+                
+                <div class="form-group">
+                    <label for="model-select">Architecture Selection</label>
+                    <select id="model-select">
+                        <option value="dilated-one-to-many">Dilated One-to-Many U-Net (2024)</option>
+                        <option value="standard-unet">Standard U-Net (Baseline)</option>
+                        <option value="attention-unet">Attention U-Net</option>
+                        <option value="double-attention-res-unet">Double Attention Res-U-Net</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="threshold-slider">Confidence Threshold: <span id="threshold-val">0.50</span></label>
+                    <input type="range" id="threshold-slider" min="0.05" max="0.95" step="0.05" value="0.50">
+                    <div class="slider-labels">
+                        <span>Sensitive</span>
+                        <span>Specific</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Image Input Zone -->
+            <section class="card" aria-labelledby="input-title">
+                <h2 class="card-title" id="input-title">Image Acquisition</h2>
+                
+                <div class="upload-zone" id="drop-zone">
+                    <div class="upload-icon">📂</div>
+                    <div class="upload-text">Drag & drop scan</div>
+                    <div class="upload-hint">or click to browse from disk</div>
+                    <input type="file" id="file-input" accept="image/*" style="display: none;">
+                </div>
+                
+                <button class="btn btn-secondary" id="btn-load-demo-brain">🧠 Load Brain MRI Scan</button>
+                <button class="btn btn-secondary" id="btn-load-demo-fetal" style="margin-top: 0.5rem;">👶 Load Fetal Head Ultrasound</button>
+                <button class="btn btn-secondary" id="btn-load-demo-prostate" style="margin-top: 0.5rem;">🩺 Load Prostate MRI Scan</button>
+            </section>
+
+            <!-- Model Execution Button -->
+            <button class="btn" id="btn-run-analysis" disabled>
+                ⚡ Analyze Image
+            </button>
+        </aside>
+
+        <!-- Right Side - Dashboard Results -->
+        <article class="dashboard-grid">
+            <!-- Image Viewing Area -->
+            <section class="viewer-container" aria-label="Visualizations">
+                <!-- Original Image View -->
+                <div class="view-card">
+                    <div class="view-header">
+                        <span>SOURCE IMAGE</span>
+                        <span id="source-dimensions">0 × 0 px</span>
+                    </div>
+                    <div class="view-body">
+                        <canvas id="source-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Segmentation Mask Overlay View -->
+                <div class="view-card">
+                    <div class="view-header">
+                        <span>DAMAGE OVERLAY (RED MASK)</span>
+                        <span id="scan-latency">LATENCY: -- ms</span>
+                    </div>
+                    <div class="view-body">
+                        <div class="scanning-line" id="scanner-line"></div>
+                        <canvas id="overlay-canvas"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quantification Dashboard -->
+            <section class="metrics-row" aria-label="Quantification Analytics">
+                <!-- Percentage Damage -->
+                <div class="card metric-card danger">
+                    <span class="metric-label">PREDICTED DAMAGE AREA</span>
+                    <span class="metric-value danger" id="metric-damage-percentage">0.00%</span>
+                    <span class="metric-detail" id="metric-damage-status">NO SCAN ACTIVE</span>
+                </div>
+
+                <!-- Dice Similarity Score -->
+                <div class="card metric-card info">
+                    <span class="metric-label">MODEL DICE COEFFICIENT</span>
+                    <span class="metric-value info" id="metric-dice-score">-- %</span>
+                    <span class="metric-detail" id="metric-dice-reliability">CONFIDENCE ESTIMATE</span>
+                </div>
+
+                <!-- Calculated Area -->
+                <div class="card metric-card warning">
+                    <span class="metric-label">ESTIMATED PHYSICAL AREA</span>
+                    <span class="metric-value warning" id="metric-physical-area">-- mm²</span>
+                    <span class="metric-detail" id="metric-pixel-count">0 PIXELS</span>
+                </div>
+            </section>
+
+            <!-- Diagnostics Console -->
+            <section class="terminal-card" aria-label="System Diagnostics">
+                <div class="terminal-header">
+                    <span>SYSTEM DIAGNOSTICS & TELEMETRY</span>
+                    <span id="terminal-timestamp">12:00:00 AM</span>
+                </div>
+                <div id="terminal-content">
+                    <div class="terminal-line info">[SYS] Initialize MED-QUANT analysis module...</div>
+                    <div class="terminal-line info">[SYS] Loading PyTorch model configurations...</div>
+                    <div class="terminal-line success">[SYS] DilatedOneToManyUNet core weights verified. Ready.</div>
+                </div>
+            </section>
+        </article>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
