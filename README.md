@@ -15,9 +15,11 @@ An implementation of the **Dilated One-to-Many U-Net** architecture designed for
 ## 📁 Repository Structure
 * **[dilated_one_to_many_unet.py](dilated_one_to_many_unet.py)**: Modular PyTorch implementation of the network layers.
 * **[damage_calculator.py](damage_calculator.py)**: Tools to predict damage percentages using either segmentation-mask ratios or direct scalar regression.
-* **[requirements.txt](requirements.txt)**: List of dependencies (`torch`, `numpy`, `torchvision`, `Pillow`).
+* **[report_generator.py](report_generator.py)**: Compile clinical PDF reports using ReportLab with high-fidelity formatting, custom page decorations, and side-by-side scan overlays.
+* **[server.py](server.py)**: Simple Python web server providing the static clinical dashboard and the `/api/generate_report` API backend.
+* **[requirements.txt](requirements.txt)**: List of dependencies (`torch`, `numpy`, `torchvision`, `Pillow`, `reportlab`).
 * **[index.html](index.html)**, **[styles.css](styles.css)**, **[app.js](app.js)**: A local browser-based clinical dashboard to visualize segmented scans.
-* **[medical_scan_mockup.jpg](medical_scan_mockup.jpg)**: High-resolution demo MRI scan loaded in the UI.
+* **[input/medical_scan_mockup.jpg](input/medical_scan_mockup.jpg)**: High-resolution demo MRI scan loaded in the UI.
 
 ---
 
@@ -30,11 +32,13 @@ pip install -r requirements.txt
 ```
 
 ### 2. Run the Interactive Dashboard
-To launch the interactive clinical web UI locally:
+To launch the interactive clinical web UI locally with the PDF Report Generation API backend:
 ```bash
-python3 -m http.server 8000
+python3 server.py
 ```
 Then navigate to **http://localhost:8000** in your browser.
+
+*(Note: You can still run the static dashboard using `python3 -m http.server 8000`, but the interactive PDF report download button requires running `server.py` to compile the PDF on-demand.)*
 
 ---
 

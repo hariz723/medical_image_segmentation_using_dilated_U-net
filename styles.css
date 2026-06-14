@@ -296,6 +296,16 @@ input[type="range"]::-webkit-slider-thumb:hover {
   transform: translateY(0);
 }
 
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--text-secondary) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
 .btn-secondary {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.15);

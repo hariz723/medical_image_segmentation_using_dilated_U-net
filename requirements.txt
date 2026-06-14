@@ -5,3 +5,6 @@ torchvision>=0.15.0
 # Scientific & Image Processing Utilities
 numpy>=1.20.0
 Pillow>=9.0.0
+
+# Report Generation Utilities
+reportlab>=4.0.0

@@ -1,0 +1,25 @@
+==================================================
+      MED-QUANT CLINICAL DIAGNOSTIC REPORT
+==================================================
+REPORT ID: MQ-20260614-092
+GENERATED: 2026-06-14 20:41:57
+--------------------------------------------------
+PATIENT INFORMATION
+Patient Name: John Doe (Anonymous Scan)
+Patient ID: PT-883921-X
+Referring Clinician: Dr. Sarah Jenkins, MD
+Modality / Scan Type: MRI (Brain Tumor)
+--------------------------------------------------
+1. DIAGNOSTIC QUANTIFICATION SUMMARY
+Detected Region: Brain Tumor
+Tumor Size / Damage Area: 18.5 cm²
+Clinical Severity: Moderate
+--------------------------------------------------
+2. MODEL TELEMETRY & METRICS
+Dice Similarity Coefficient: 96.54%
+Confidence Threshold: 0.50
+Inference Latency: 180 ms
+--------------------------------------------------
+3. CLINICAL RECOMMENDATION
+Consult Neurologist for further evaluation.
+==================================================

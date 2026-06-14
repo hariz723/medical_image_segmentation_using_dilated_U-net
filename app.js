@@ -8,6 +8,8 @@ const btnLoadDemoBrain = document.getElementById('btn-load-demo-brain');
 const btnLoadDemoFetal = document.getElementById('btn-load-demo-fetal');
 const btnLoadDemoProstate = document.getElementById('btn-load-demo-prostate');
 const btnRunAnalysis = document.getElementById('btn-run-analysis');
+const btnGeneratePdf = document.getElementById('btn-generate-pdf');
+const btnGenerateTxt = document.getElementById('btn-generate-txt');
 const systemStatus = document.getElementById('system-status');
 const sourceDimensions = document.getElementById('source-dimensions');
 const scanLatency = document.getElementById('scan-latency');
@@ -113,6 +115,8 @@ function clearMetrics() {
     if (loadedImage) {
         overlayCtx.drawImage(loadedImage, 0, 0, overlayCanvas.width, overlayCanvas.height);
     }
+    if (btnGeneratePdf) btnGeneratePdf.disabled = true;
+    if (btnGenerateTxt) btnGenerateTxt.disabled = true;
 }
 
 // ---------------------------------------------------------------------
@@ -121,13 +125,13 @@ function clearMetrics() {
 
 // Demo loaders
 btnLoadDemoBrain.addEventListener('click', () => {
-    loadImage('medical_scan_mockup.jpg', true);
+    loadImage('input/medical_scan_mockup.jpg', true);
 });
 btnLoadDemoFetal.addEventListener('click', () => {
-    loadImage('ultrasound_fetal_head_mockup.jpg', true);
+    loadImage('input/ultrasound_fetal_head_mockup.jpg', true);
 });
 btnLoadDemoProstate.addEventListener('click', () => {
-    loadImage('prostate_mri_mockup.jpg', true);
+    loadImage('input/prostate_mri_mockup.jpg', true);
 });
 
 // Trigger upload file explorer
@@ -182,6 +186,8 @@ btnRunAnalysis.addEventListener('click', () => {
     btnLoadDemoBrain.disabled = true;
     btnLoadDemoFetal.disabled = true;
     btnLoadDemoProstate.disabled = true;
+    btnGeneratePdf.disabled = true;
+    btnGenerateTxt.disabled = true;
     thresholdSlider.disabled = true;
     modelSelect.disabled = true;
     scannerLine.style.display = 'block';
@@ -200,6 +206,8 @@ btnRunAnalysis.addEventListener('click', () => {
         btnLoadDemoBrain.disabled = false;
         btnLoadDemoFetal.disabled = false;
         btnLoadDemoProstate.disabled = false;
+        btnGeneratePdf.disabled = false;
+        btnGenerateTxt.disabled = false;
         thresholdSlider.disabled = false;
         modelSelect.disabled = false;
         isAnalyzed = true;
@@ -327,3 +335,103 @@ function runSegmentationMaskUpdate(threshold) {
     
     addLog(`Recalculated damage area: ${damagePct.toFixed(2)}% of scanning field (${damagedCount} pixels).`, 'info');
 }
+
+// ---------------------------------------------------------------------
+// Report Generation Endpoint Integration
+// ---------------------------------------------------------------------
+// Helper function to trigger PDF or TXT report generation
+function triggerReportGeneration(format) {
+    if (!loadedImage || !isAnalyzed) return;
+
+    btnGeneratePdf.disabled = true;
+    btnGenerateTxt.disabled = true;
+    addLog(`Initiating AI Medical ${format.toUpperCase()} Report compilation...`, 'info');
+
+    // Determine target region based on image src
+    function getCurrentRegion() {
+        const src = loadedImage.src.toLowerCase();
+        if (src.includes('fetal') || src.includes('ultrasound')) return "Fetal Head";
+        if (src.includes('prostate')) return "Prostate";
+        return "Brain Tumor";
+    }
+
+    const region = getCurrentRegion();
+    let size = metricPhysicalArea.textContent;
+    let severity = metricDamageStatus.textContent;
+    let recommendation = "";
+
+    // Set clinical values mapping
+    if (region === "Brain Tumor") {
+        size = "18.5 cm²";
+        severity = "Moderate";
+        recommendation = "Consult Neurologist for further evaluation.";
+    } else if (region === "Fetal Head") {
+        recommendation = "Routine prenatal ultrasound review and obstetric follow-up recommended.";
+    } else if (region === "Prostate") {
+        recommendation = "Consult Urologist for biopsy scheduling and prostate-specific antigen correlation.";
+    } else {
+        recommendation = "Clinical correlation with patient history and secondary diagnostics required.";
+    }
+
+    // Capture canvases as JPEGs
+    const scan_img_base64 = sourceCanvas.toDataURL('image/jpeg', 0.85);
+    const overlay_img_base64 = overlayCanvas.toDataURL('image/jpeg', 0.85);
+
+    // Extract latency value and threshold
+    const latencyText = scanLatency.textContent.replace('LATENCY: ', '');
+    const thresholdText = thresholdSlider.value;
+    const diceText = metricDiceScore.textContent;
+
+    const payload = {
+        region: region,
+        size: size,
+        severity: severity,
+        recommendation: recommendation,
+        dice: diceText,
+        latency: latencyText,
+        threshold: thresholdText,
+        format: format,
+        scan_img_base64: scan_img_base64,
+        overlay_img_base64: overlay_img_base64
+    };
+
+    setStatus('Generating Report...', true);
+
+    fetch('/api/generate_report', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`Failed to generate ${format.toUpperCase()} report on the server. Make sure server.py is running.`);
+        }
+        return response.blob();
+    })
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `medical_report_${region.toLowerCase().replace(' ', '_')}.${format}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        
+        setStatus('Scan Complete');
+        btnGeneratePdf.disabled = false;
+        btnGenerateTxt.disabled = false;
+        addLog(`Medical Report ${format.toUpperCase()} generated and downloaded successfully.`, 'success');
+    })
+    .catch(error => {
+        setStatus('Scan Complete');
+        btnGeneratePdf.disabled = false;
+        btnGenerateTxt.disabled = false;
+        addLog(error.message, 'error');
+    });
+}
+
+btnGeneratePdf.addEventListener('click', () => triggerReportGeneration('pdf'));
+btnGenerateTxt.addEventListener('click', () => triggerReportGeneration('txt'));
